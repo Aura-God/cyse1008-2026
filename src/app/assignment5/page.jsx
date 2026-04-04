@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Assignment 5 — API Routes & Callbacks
 //
-// This page has five buttons.  Each one calls a different API route using
+// This page has five buttons. Each one calls a different API route using
 // fetch() and displays the JSON response on screen.
 //
 // Open DevTools (F12) → Console to see all the console.log() output too.
@@ -12,12 +12,10 @@
 import { useState } from "react";
 
 // ─── helper: call an API and return the parsed JSON ──────────────────────────
-// This function is called by every button.  It is async because fetch() is
-// asynchronous — we have to WAIT for the network response before we can read it.
 async function callApi(url, options = {}) {
   console.log(`[fetch] → ${options.method || "GET"} ${url}`);
-  const response = await fetch(url, options); // wait for the HTTP response
-  const data = await response.json(); // wait to read the body as JSON
+  const response = await fetch(url, options);
+  const data = await response.json();
   console.log(`[fetch] ← response from ${url}`, data);
   return data;
 }
@@ -29,21 +27,19 @@ function pretty(obj) {
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function Assignment5Page() {
-  // Each result box holds the last response for that section.
   const [getResult, setGetResult] = useState(null);
   const [postResult, setPostResult] = useState(null);
   const [callbackResult, setCallbackResult] = useState(null);
   const [productsResult, setProductsResult] = useState(null);
+  const [partCResult, setPartCResult] = useState(null);
 
   // ── Button 1: GET /api/assignment5 ────────────────────────────────────────
-  // A GET request sends NO body.  We just call the URL.
   async function handleGet() {
     const data = await callApi("/api/assignment5");
     setGetResult(data);
   }
 
   // ── Button 2: POST /api/assignment5 ───────────────────────────────────────
-  // A POST request sends a JSON body.  We set method, headers, and body.
   async function handlePost() {
     const data = await callApi("/api/assignment5", {
       method: "POST",
@@ -54,9 +50,6 @@ export default function Assignment5Page() {
   }
 
   // ── Button 3: POST /api/assignment5/callback ──────────────────────────────
-  // We simulate being Stripe by sending a "payment.completed" event to our
-  // callback route.  In the real app, Stripe does this automatically after a
-  // customer pays — we never call it ourselves.
   async function handleCallback() {
     const data = await callApi("/api/assignment5/callback", {
       method: "POST",
@@ -71,13 +64,17 @@ export default function Assignment5Page() {
   }
 
   // ── Button 4: GET /api/assignment5/products ───────────────────────────────
-  // Fetches all products from Firestore (server-side) and shows a summary.
   async function handleProducts() {
     const data = await callApi("/api/assignment5/products");
     setProductsResult(data);
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ── Button 5: GET /api/assignment5/partC ──────────────────────────────────
+  async function handlePartC() {
+    const data = await callApi("/api/assignment5/partC");
+    setPartCResult(data);
+  }
+
   return (
     <div
       style={{
@@ -167,6 +164,17 @@ export default function Assignment5Page() {
         )}
         <Result data={productsResult} />
       </Section>
+
+      {/* ── Part C ─────────────────────────────────────────────────────── */}
+      <Section title="Part C — Vendors from Firestore" color="#00695c">
+        <p>
+          This route fetches the <code>vendors</code> collection and counts how
+          many are active. Route:{" "}
+          <code>src/app/api/assignment5/partC/route.js</code>
+        </p>
+        <Button label="Call GET /api/assignment5/partC" onClick={handlePartC} />
+        <Result data={partCResult} />
+      </Section>
     </div>
   );
 }
@@ -211,12 +219,14 @@ function Button({ label, onClick }) {
 }
 
 function Result({ data }) {
-  if (!data)
+  if (!data) {
     return (
       <p style={{ color: "#999", fontSize: 13 }}>
         No response yet — click the button above.
       </p>
     );
+  }
+
   return (
     <pre
       style={{
@@ -230,10 +240,6 @@ function Result({ data }) {
       }}
     >
       {pretty(data)}
-
-      {data.message}
-      <br />
-      {data.method}
     </pre>
   );
 }
